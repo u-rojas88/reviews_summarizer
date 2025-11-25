@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+FROM node:20-alpine AS base
+WORKDIR /usr/src/app
+
+# Install deps
+COPY frontend/package.json frontend/package-lock.json* ./
+RUN npm install --no-audit --no-fund
+
+# Copy source
+COPY frontend ./
+
+# Expose Vite dev port
+EXPOSE 5173
+
+CMD ["npm", "run", "dev", "--", "--host"]

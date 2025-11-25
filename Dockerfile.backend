@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11-slim AS base
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install runtime deps
+RUN pip install --no-cache-dir --upgrade pip
+
+# Copy and install requirements first (better caching)
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy app source
+COPY backend ./backend
+
+# Expose API port
+EXPOSE 8000
+
+# Env defaults (can be overridden by compose)
+ENV DATABASE_URL=sqlite:////app/data/reviews.db \
+    BACKEND_CORS_ORIGINS=http://localhost:5173 \
+    LOG_LEVEL=info
+
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

@@ -1,0 +1,41 @@
+version: "3.9"
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: reviews-backend:dev
+    environment:
+      - HF_MODEL_ID=${HF_MODEL_ID:-Falconsai/text_summarization}
+      - DATABASE_URL=sqlite:////app/data/reviews.db
+      - BACKEND_CORS_ORIGINS=["http://localhost:5173"]
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    ports:
+      - "8000:8000"
+    volumes:
+      - reviews_db:/app/data
+    networks:
+      - reviews-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: reviews-frontend:dev
+    environment:
+      - NODE_ENV=development
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - reviews-network
+    restart: unless-stopped
+
+volumes:
+  reviews_db:
+    driver: local
+networks:
+  reviews-network:
+
